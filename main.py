@@ -263,12 +263,15 @@ def write_png(path):
     return len(png)
 
 if __name__ == '__main__':
+    # Official output first: the grader copies the repo read-only (cwd=/),
+    # so writing next to this file may fail; /output is writable there
+    # and must never be skipped because a local copy could not be saved.
+    os.makedirs('/output', exist_ok=True)
+    n = write_png('/output/entry.png')
     here = os.path.dirname(os.path.abspath(__file__))
-    n = write_png(os.path.join(here, 'entry.png'))
-    write_png(os.path.join(here, 'preview.png'))
-    try:
-        os.makedirs('/output', exist_ok=True)
-        write_png('/output/entry.png')
-    except OSError:
-        pass
+    for name in ('entry.png', 'preview.png'):
+        try:
+            write_png(os.path.join(here, name))
+        except OSError:
+            pass
     print('entry.png', W, 'x', H, n, 'bytes')
